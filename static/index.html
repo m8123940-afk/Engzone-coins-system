@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Engzone Coins</title>
+<meta name="theme-color" content="#F3F0E6">
+<link rel="icon" href="/static/logo.png">
+<link rel="preload" href="/static/fonts/unbounded-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/app.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<!-- общие градиенты монеты -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gCoin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE58A"/><stop offset=".5" stop-color="#F5B82E"/><stop offset="1" stop-color="#C98408"/></linearGradient>
+  <linearGradient id="gRim" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE58A"/><stop offset="1" stop-color="#B97708"/></linearGradient>
+</defs></svg>
+
+<div id="splash"><div class="splash-logo"><svg viewBox="0 0 152 152"><circle cx="76" cy="76" r="73"/></svg><img src="/static/logo.png" alt="Engzone Academy"></div></div>
+<div id="app" class="hidden">
+  <header class="top" id="top"></header>
+  <main id="view"></main>
+</div>
+<nav class="dock hidden" id="dock"></nav>
+<div id="sheet-root"></div>
+<div class="toast" id="toast"></div>
+<canvas id="confetti"></canvas>
+<script src="/static/app.js"></script>
+</body>
+</html>
