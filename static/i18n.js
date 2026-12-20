@@ -1,6 +1,7 @@
 /* Переводы: ru / uz. Массивы — формы множественного числа для русского (1 / 2–4 / 5+). */
 window.I18N = {
 ru: {
+"onb.title":"Давай знакомиться","onb.sub":"Напиши имя и фамилию, чтобы учитель узнал тебя в списке, и выбери аватар.","onb.name":"Имя и фамилия","onb.name.ph":"Например, Азиза Каримова","onb.gender":"Твой аватар","onb.btn":"Начать","onb.errname":"Напиши имя и фамилию","onb.errgender":"Выбери аватар: мальчик или девочка","prof.name":"Имя и фамилия","lvl.title":"Уровень","lvl.next":"До {l} ещё {n} коинов","lvl.max":"Максимальный уровень!","err.bad_name":"Напиши имя и фамилию",
 "tab.shop":"Магазин","tab.wallet":"Кошелёк","tab.rank":"Рейтинг","tab.history":"История","tab.profile":"Профиль",
 "tab.students":"Ученики","tab.orders":"Заказы","tab.stats":"Статистика","tab.more":"Ещё",
 "top.student":"Academy · клубные коины","top.teacher":"Панель учителя","role.teacher":"Учитель",
@@ -43,6 +44,7 @@ ru: {
 "err.generic":"Что-то пошло не так. Попробуй ещё раз","err.login":"Не получилось войти","err.unauth":"Открой приложение из Telegram","err.forbidden":"Только для учителя","err.item_gone":"Этой вещи уже нет в магазине","err.not_enough":"Не хватает коинов","err.sold_out":"Эта вещь закончилась","err.purchase_not_found":"Покупка не найдена","err.already_refunded":"Эта покупка уже возвращена","err.refund_expired":"Прошло больше 24 часов — возврат невозможен","err.teacher_no_buy":"Учитель не покупает вещи","err.no_amount":"Укажи количество коинов","err.teacher_target":"Коины начисляются только ученикам","err.student_not_found":"Ученик не найден","err.remove_too_much":"У ученика только {n} — столько и можно списать","err.nothing_to_undo":"Нечего отменять","err.undo_too_much":"Нельзя отменить: у ученика уже меньше коинов ({n})","err.bad_photo":"Не получилось загрузить фото","err.student_exists":"Такой ученик уже есть"
 },
 uz: {
+"onb.title":"Tanishib olaylik","onb.sub":"Ism va familiyangizni yozing, o'qituvchi sizni ro'yxatdan topsin, va avatarni tanlang.","onb.name":"Ism va familiya","onb.name.ph":"Masalan, Aziza Karimova","onb.gender":"Sizning avataringiz","onb.btn":"Boshlash","onb.errname":"Ism va familiyani yozing","onb.errgender":"Avatarni tanlang: o'g'il yoki qiz bola","prof.name":"Ism va familiya","lvl.title":"Daraja","lvl.next":"{l} gacha yana {n} koin","lvl.max":"Eng yuqori daraja!","err.bad_name":"Ism va familiyani yozing",
 "tab.shop":"Do'kon","tab.wallet":"Hamyon","tab.rank":"Reyting","tab.history":"Tarix","tab.profile":"Profil",
 "tab.students":"O'quvchilar","tab.orders":"Buyurtmalar","tab.stats":"Statistika","tab.more":"Yana",
 "top.student":"Academy · klub koinlari","top.teacher":"O'qituvchi paneli","role.teacher":"O'qituvchi",

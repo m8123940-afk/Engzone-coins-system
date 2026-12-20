@@ -120,7 +120,7 @@ def init_db():
         d.q("CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, created_at)")
     # новые колонки (для баз, созданных раньше) — каждая в своей транзакции
     cols = [
-        ("users", "display_name TEXT"), ("users", "gender TEXT NOT NULL DEFAULT ''"),
+        ("users", "display_name TEXT"), ("users", "onboarded INTEGER NOT NULL DEFAULT 0"), ("users", "gender TEXT NOT NULL DEFAULT ''"),
         ("users", "lang TEXT NOT NULL DEFAULT 'ru'"), ("users", "notify_bot INTEGER NOT NULL DEFAULT 1"),
         ("users", "invite_code TEXT"), ("users", "claimed INTEGER NOT NULL DEFAULT 1"),
         ("users", "archived INTEGER NOT NULL DEFAULT 0"), ("users", "can_pm INTEGER NOT NULL DEFAULT 0"),
@@ -287,7 +287,7 @@ def merge_placeholder(d: DB, ph: dict, real_id: int):
         return
     for tbl in ("purchases", "transactions", "notifications"):
         d.q(f"UPDATE {tbl} SET user_id=? WHERE user_id=?", (real_id, ph["id"]))
-    d.q("UPDATE users SET balance=balance+?, display_name=?, claimed=1, "
+    d.q("UPDATE users SET balance=balance+?, display_name=?, claimed=1, onboarded=1, "
         "gender=CASE WHEN gender='' THEN ? ELSE gender END WHERE id=?",
         (ph["balance"], ph.get("display_name") or "", ph.get("gender") or "", real_id))
     d.q("DELETE FROM users WHERE id=?", (ph["id"],))
@@ -379,6 +379,7 @@ class StudentEdit(BaseModel):
 
 
 class ProfileIn(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=2, max_length=60)
     lang: Optional[str] = Field(default=None, pattern="^(ru|uz)$")
     gender: Optional[str] = Field(default=None, pattern="^(m|f|)$")
     notify_bot: Optional[bool] = None
@@ -464,7 +465,7 @@ def me(user: dict = Depends(auth)):
     with db() as d:
         unread = d.one("SELECT COUNT(*) AS c FROM notifications WHERE user_id=? AND read_at IS NULL", (user["id"],))["c"]
     return {**public_user(user), "is_teacher": user["is_teacher"], "now": now(), "refund_window": REFUND_WINDOW,
-            "lang": user["lang"], "notify_bot": bool(user["notify_bot"]), "unread": unread,
+            "onboarded": bool(user["is_teacher"] or user.get("onboarded")), "lang": user["lang"], "notify_bot": bool(user["notify_bot"]), "unread": unread,
             "bot_link": bot_link(), "bot_username": BOT_USERNAME}
 
 
@@ -475,6 +476,11 @@ def profile(body: ProfileIn, user: dict = Depends(auth)):
             d.q("UPDATE users SET lang=? WHERE id=?", (body.lang, user["id"]))
         if body.gender is not None:
             d.q("UPDATE users SET gender=? WHERE id=?", (body.gender, user["id"]))
+        if body.name is not None:
+            nm = " ".join(body.name.split())
+            if len(nm) < 2:
+                err(400, "bad_name")
+            d.q("UPDATE users SET display_name=?, onboarded=1 WHERE id=?", (nm, user["id"]))
         if body.notify_bot is not None:
             d.q("UPDATE users SET notify_bot=? WHERE id=?", (1 if body.notify_bot else 0, user["id"]))
     return {"ok": True}

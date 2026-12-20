@@ -95,8 +95,8 @@ const AVA = {
 const AVC = ['#12742A', '#B97708', '#0E4A1F', '#178A31', '#7A5A12', '#1B6B4A'];
 function avatar(u, size = 38) {
   const base = `width:${size}px;height:${size}px`;
-  if (u.photo_url) return `<div class="avatar" style="${base}"><img src="${esc(u.photo_url)}" alt="" onerror="this.parentNode.innerHTML=''"></div>`;
   if (u.gender === 'm' || u.gender === 'f') return `<div class="avatar svg" style="${base}">${AVA[u.gender]}</div>`;
+  if (u.photo_url) return `<div class="avatar" style="${base}"><img src="${esc(u.photo_url)}" alt="" onerror="this.parentNode.innerHTML=''"></div>`;
   return `<div class="avatar" style="${base};background:${AVC[hash(u.name || '') % AVC.length]};font-size:${Math.round(size * .38)}px">${esc(initials(u.name || ''))}</div>`;
 }
 
@@ -124,16 +124,16 @@ function thumb(name, itemId) {
 }
 
 /* ───────── 3D-монета ───────── */
-function coin3d(size, { drag = false, layers = 12 } = {}) {
-  const T = Math.round(size * .17); let edges = '';
+function coin3d(size, { drag = false, step = 1.1 } = {}) {
+  const T = Math.round(size * .27), layers = Math.max(6, Math.ceil(T / step) + 1); let edges = '';
   for (let i = 0; i < layers; i++) edges += `<i class="edge" style="transform:translateZ(${(-T / 2 + T * i / (layers - 1)).toFixed(2)}px)"></i>`;
   return `<div class="c3d" data-drag="${drag ? 1 : 0}" style="width:${size}px;height:${size}px"><div class="c3d-in">${edges}<div class="face" style="transform:translateZ(${T / 2 + .6}px)">${coin(size)}</div><div class="face" style="transform:rotateY(180deg) translateZ(${T / 2 + .6}px)">${coin(size)}</div></div></div>`;
 }
 const C3 = new WeakMap(); let loopOn = false;
 function initCoins() {
   $$('.c3d').forEach(box => {
-    const el = $('.c3d-in', box); if (C3.has(el)) return;
-    const s = { ry: Math.random() * 90, rx: -12, vy: reduced ? 0 : .9, down: false, lx: 0, ly: 0 }; C3.set(el, s);
+    if (box.closest('.rain')) return; const el = $('.c3d-in', box); if (C3.has(el)) return;
+    const s = { ry: Math.random() * 90, rx: -20, vy: reduced ? 0 : .9, down: false, lx: 0, ly: 0 }; C3.set(el, s);
     if (box.dataset.drag === '1') {
       box.style.touchAction = 'pan-y'; box.style.cursor = 'grab';
       box.addEventListener('pointerdown', e => { s.down = true; s.lx = e.clientX; s.ly = e.clientY; box.setPointerCapture(e.pointerId); haptic('light'); });
@@ -142,12 +142,12 @@ function initCoins() {
       box.addEventListener('click', () => { if (Math.abs(s.vy) < 3) { s.vy = 26; haptic('medium'); } });
     }
   });
-  if (!loopOn) { loopOn = true; requestAnimationFrame(function loop() { const idle = reduced ? 0 : .9, tm = performance.now(); $$('.c3d-in').forEach(el => { const s = C3.get(el); if (!s) return; if (!s.down) { s.vy += (idle - s.vy) * .025; s.ry += s.vy; s.rx += (-12 + 9 * Math.sin(tm / 900) - s.rx) * .05; } el.style.transform = `rotateX(${s.rx.toFixed(1)}deg) rotateY(${s.ry.toFixed(1)}deg)`; }); requestAnimationFrame(loop); }); }
+  if (!loopOn) { loopOn = true; requestAnimationFrame(function loop() { const idle = reduced ? 0 : .9, tm = performance.now(); $$('.c3d-in').forEach(el => { const s = C3.get(el); if (!s) return; if (!s.down) { s.vy += (idle - s.vy) * .025; s.ry += s.vy; s.rx += (-20 + 10 * Math.sin(tm / 900) - s.rx) * .05; } el.style.transform = `rotateX(${s.rx.toFixed(1)}deg) rotateY(${s.ry.toFixed(1)}deg)`; }); requestAnimationFrame(loop); }); }
 }
-function coinRain(n = 16) {
+function coinRain(n = 12) {
   if (reduced) return;
   const w = document.createElement('div'); w.className = 'rain-wrap';
-  w.innerHTML = Array.from({ length: n }, () => { const sz = 24 + Math.random() * 26; return `<span class="rain" style="left:${Math.random() * 100}%;--d:${(1.8 + Math.random() * 1.6).toFixed(2)}s;--dl:${(Math.random() * .9).toFixed(2)}s;--dx:${(Math.random() * 120 - 60).toFixed(0)}px;--r:${(540 + Math.random() * 900).toFixed(0)}deg">${coin(sz)}</span>`; }).join('');
+  w.innerHTML = Array.from({ length: n }, () => { const sz = 26 + Math.random() * 22; return `<span class="rain" style="left:${Math.random() * 100}%;--d:${(1.8 + Math.random() * 1.6).toFixed(2)}s;--dl:${(Math.random() * .9).toFixed(2)}s;--dx:${(Math.random() * 120 - 60).toFixed(0)}px;--r:${(540 + Math.random() * 900).toFixed(0)}deg">${coin3d(sz, { step: 2.2 })}</span>`; }).join('');
   document.body.append(w); setTimeout(() => w.remove(), 4200);
 }
 function confetti(n = 150) {
@@ -216,11 +216,11 @@ function vHero(animate) {
   const me = S.me;
   if (me.is_teacher) {
     const n = S.students ? S.students.length : 0;
-    return `<div class="hero tilt rise" style="--i:0">${heroArt()}<div class="label">${t('hero.circ')}</div><div class="bal"><span class="num" id="bal" data-to="${S.totalCoins}">${animate ? 0 : fmt(S.totalCoins)}</span><small>${t('hero.total')}</small></div><div class="coin-wrap">${coin3d(84, { layers: 8 })}</div><div class="stats"><div class="stat"><div class="num">${n}</div><span>${t('w.student', { n })}</span></div><div class="stat"><div class="num">${S.items.length}</div><span>${t('hero.items', { n: S.items.length })}</span></div></div></div>`;
+    return `<div class="hero tilt rise" style="--i:0">${heroArt()}<div class="label">${t('hero.circ')}</div><div class="bal"><span class="num" id="bal" data-to="${S.totalCoins}">${animate ? 0 : fmt(S.totalCoins)}</span><small>${t('hero.total')}</small></div><div class="coin-wrap">${coin3d(84)}</div><div class="stats"><div class="stat"><div class="num">${n}</div><span>${t('w.student', { n })}</span></div><div class="stat"><div class="num">${S.items.length}</div><span>${t('hero.items', { n: S.items.length })}</span></div></div></div>`;
   }
   const goal = S.items.filter(i => i.price > me.balance && i.stock !== 0).sort((a, b) => a.price - b.price)[0];
   const g = goal ? `<div class="goal"><div class="row"><span>${t('hero.goal', { name: esc(goal.name) })}</span><b>${t('hero.more', { n: fmt(goal.price - me.balance) })}</b></div><div class="bar"><i ${barAttr(Math.min(100, Math.round(me.balance / goal.price * 100)), animate)}></i></div></div>` : (S.items.length ? `<div class="goal"><div class="row"><span>${t('hero.all')}</span></div></div>` : '');
-  return `<div class="hero tilt rise" style="--i:0">${heroArt()}<div class="label">${t('hero.balance')}</div><div class="bal"><span class="num" id="bal" data-to="${me.balance}">${animate ? 0 : fmt(me.balance)}</span><small>${t('w.coin', { n: me.balance })}</small></div><div class="coin-wrap" id="coinw">${coin3d(84, { layers: 8 })}</div>${g}</div>`;
+  return `<div class="hero tilt rise" style="--i:0">${heroArt()}<div class="label">${t('hero.balance')}</div><div class="bal"><span class="num" id="bal" data-to="${me.balance}">${animate ? 0 : fmt(me.balance)}</span><small>${t('w.coin', { n: me.balance })}</small></div><div class="coin-wrap" id="coinw">${coin3d(84)}</div>${g}</div>`;
 }
 function vShop(animate) {
   const me = S.me, tch = me.is_teacher;
@@ -250,7 +250,7 @@ function vWallet(animate) {
   const wish = S.items.filter(i => i.wished);
   const wl = wish.length ? wish.map((it, n) => { const p = Math.min(100, Math.round(me.balance / it.price * 100)), can = me.balance >= it.price && it.stock !== 0; return `<div class="row-card rise" style="--i:${n + 4}" data-wishrow="${it.id}">${thumb(it.name, it.id)}<div class="mid"><div class="t">${esc(it.name)}</div><div class="bar sm"><i ${barAttr(p, animate)}></i></div><div class="s">${can ? t('wal.canbuy') : t('hero.more', { n: fmt(it.price - me.balance) })}</div></div><span class="price">${coin(18)}${fmt(it.price)}</span></div>`; }).join('') : `<div class="empty small rise" style="--i:4">${t('wal.nowish')}</div>`;
   const rec = w.recent.length ? w.recent.map((x, n) => txRow(x, n + 6)).join('') : '';
-  return `<div class="wallet-hero tilt rise" style="--i:0">${heroArt()}<div class="label">${t('hero.balance')}</div>${coin3d(190, { drag: true, layers: 20 })}<div class="c3d-shadow"></div><div class="bal center"><span class="num" id="bal" data-to="${me.balance}">${animate ? 0 : fmt(me.balance)}</span><small>${t('w.coin', { n: me.balance })}</small></div><div class="hint-spin">${t('wal.spin')}</div></div>
+  return `<div class="wallet-hero tilt rise" style="--i:0">${heroArt()}<div class="label">${t('hero.balance')}</div>${coin3d(190, { drag: true })}<div class="c3d-shadow"></div><div class="bal center"><span class="num" id="bal" data-to="${me.balance}">${animate ? 0 : fmt(me.balance)}</span><small>${t('w.coin', { n: me.balance })}</small></div><div class="hint-spin">${t('wal.spin')}</div></div>
     <div class="tiles">${[[t('wal.earned'), fmt(w.earned), 'up'], [t('wal.spent'), fmt(w.spent), 'down'], [t('wal.week'), '+' + fmt(w.week), 'up'], [t('wal.rank'), w.rank ? '#' + w.rank : '—', 'rank', t('wal.of', { n: w.total })]].map(([l, v, k, sub], n) => `<div class="tile-stat rise" style="--i:${n + 1}"><span>${l}</span><b class="num">${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`).join('')}</div>
     ${secH(t('wal.wishes'), '', 3)}<div class="list">${wl}</div>
     ${rec ? secH(t('wal.recent'), `<button class="link" data-gohist>${t('wal.all')}</button>`, 5) + `<div class="list">${rec}</div>` : ''}`;
@@ -265,8 +265,8 @@ function vRank(animate) {
   const d = S.lbData, seg = `<div class="seg pos-on rise" style="--n:3;--i:${['week', 'month', 'all'].indexOf(S.lbPeriod)};--i0:0"><span class="thumb-bg"></span>${['week', 'month', 'all'].map(k => `<button data-lp="${k}" class="${S.lbPeriod === k ? 'on' : ''}">${t('rank.' + k)}</button>`).join('')}</div>`;
   if (!d) return `${secH(t('rank.title'), '', 0)}${seg}<div class="skel" style="height:240px;margin-top:16px"></div>`;
   const rows = d.rows, top = rows.slice(0, 3), rest = rows.slice(3);
-  const order = top.length === 3 ? [1, 0, 2] : top.map((_, i) => i), H = [128, 98, 76];
-  const pod = top.length ? `<div class="podium rise" style="--i:2">${order.map(i => { const u = top[i]; return `<div class="pod p${i + 1} ${u.id === S.me.id ? 'me' : ''}">${i === 0 ? `<span class="crown">${ICON.crown}</span>` : ''}${avatar(u, i === 0 ? 64 : 52)}<b>${esc(u.short || u.name)}</b><span class="sc">${coin(14)}${fmt(u.score)}</span><div class="bar3d" style="--h:${H[i]}px"><span>${i + 1}</span></div></div>`; }).join('')}</div>` : '';
+  const order = [1, 0, 2], H = [128, 98, 76];
+  const pod = top.length ? `<div class="podium rise" style="--i:2">${order.map(i => { const u = top[i]; if (!u) return '<div class="pod empty"></div>'; return `<div class="pod p${i + 1} ${u.id === S.me.id ? 'me' : ''}">${i === 0 ? `<span class="crown">${ICON.crown}</span>` : ''}${avatar(u, i === 0 ? 64 : 52)}<b>${esc(u.short || u.name)}</b><span class="sc">${coin(14)}${fmt(u.score)}</span><div class="bar3d" style="--h:${H[i]}px"><span>${i + 1}</span></div></div>`; }).join('')}</div>` : '';
   const list = rest.map((u, n) => `<div class="row-card rise ${u.id === S.me.id ? 'mine' : ''}" style="--i:${Math.min(n, 8) + 3}"><span class="place">${n + 4}</span>${avatar(u, 42)}<div class="mid"><div class="t">${esc(S.me.is_teacher ? u.name : u.short)}</div></div><span class="price">${coin(18)}${fmt(u.score)}</span></div>`).join('');
   const mine = !S.me.is_teacher && d.me ? `<div class="mycard rise" style="--i:3"><span>${t('rank.you')}</span><b class="num">#${d.me}</b><small>${t('wal.of', { n: d.total })} · ${coinsTxt(d.my_score)}</small></div>` : '';
   return `${secH(t('rank.title'), t('rank.sub'), 0)}${seg}${rows.length ? pod : emptyBox(ICON.trophy.replace('width="24" height="24"', 'width="64" height="64"'), t('rank.empty'), t('rank.empty2'))}${mine}<div class="list" style="margin-top:12px">${list}</div>`;
@@ -299,7 +299,7 @@ function settingsCards() {
 const ACH = [['first', ICON.gift, w => w.purchases >= 1], ['saver', ICON.bolt, w => w.balance >= 100], ['collector', ICON.star, w => w.earned >= 200], ['shopper', ICON.shop.replace('width="24" height="24"', 'width="26" height="26"'), w => w.purchases >= 5], ['top3', ICON.trophy.replace('width="24" height="24"', 'width="26" height="26"'), w => w.rank && w.rank <= 3], ['dreamer', ICON.heart.replace('width="18" height="18"', 'width="26" height="26"'), w => w.wishlist >= 3]];
 function vProfile(animate) {
   const me = S.me, w = S.wallet;
-  const pick = !me.photo_url ? `<div class="gender-pick small">${['m', 'f'].map(g => `<button data-gender="${g}" class="${me.gender === g ? 'on' : ''}"><span>${AVA[g]}</span><b>${t('g.' + g)}</b></button>`).join('')}</div>` : '';
+  const pick = `<div class="gender-pick small rise" style="--i:1">${['m', 'f'].map(g => `<button data-gender="${g}" class="${me.gender === g ? 'on' : ''}"><span>${AVA[g]}</span><b>${t('g.' + g)}</b></button>`).join('')}</div><div class="panel rise" style="--i:2"><div class="p-title">${t('prof.name')}</div><div class="row-flex"><input class="input" id="pname" maxlength="60" value="${esc(me.name)}"><button class="btn btn-primary" id="pnameSave">${t('btn.save')}</button></div></div>`;
   const ach = w ? ACH.map(([id, ic, test], n) => { const ok = test({ ...w, balance: me.balance }); return `<div class="badge3d ${ok ? 'on' : ''} rise" style="--i:${n + 4}"><div class="bd"><span>${ic}</span></div><b>${t('ach.' + id)}</b><small>${t('ach.' + id + '.d')}</small></div>`; }).join('') : '';
   return `<div class="profile-head rise" style="--i:0">${avatar(me, 92)}<h2>${esc(me.name)}</h2><div class="chips-row center"><span class="chip">ID ${me.id}</span><span class="chip gold">${coinsTxt(me.balance)}</span></div></div>${pick}${settingsCards()}
   ${secH(t('ach.title'), w ? `${ACH.filter(a => a[2]({ ...w, balance: me.balance })).length}/${ACH.length}` : '', 4)}<div class="badges">${ach}</div>
@@ -379,6 +379,7 @@ function bindView(animate) {
   const as = $('#addStu'); if (as) as.onclick = openAddStudent;
   $$('[data-lang]', v).forEach(b => b.onclick = () => setLang(b.dataset.lang));
   const sw = $('#swNotify'); if (sw) sw.onclick = async () => { const on = !S.me.notify_bot; S.me.notify_bot = on; sw.classList.toggle('on', on); sw.setAttribute('aria-checked', on); haptic('select'); try { await api('/profile', { method: 'POST', body: { notify_bot: on } }); } catch (e) { toast(e.message, true); } };
+  const pns = $('#pnameSave', v); if (pns) pns.onclick = async () => { const nm = $('#pname', v).value.trim(); if (nm.length < 2) return toast(t('onb.errname'), true); try { await api('/profile', { method: 'POST', body: { name: nm } }); S.me.name = nm; haptic('medium'); toast(t('item.saved')); render(false); } catch (e) { toast(e.message, true); } };
   $$('[data-gender]', v).forEach(b => b.onclick = async () => { S.me.gender = b.dataset.gender; haptic('medium'); try { await api('/profile', { method: 'POST', body: { gender: S.me.gender } }); } catch (e) {} render(false); });
   $$('[data-copy]', v).forEach(b => b.onclick = () => copyText(b.dataset.copy));
   $$('[data-share]', v).forEach(b => b.onclick = () => shareLink(b.dataset.share, ''));
@@ -607,12 +608,21 @@ function fullscreenSetup() {
   try { tg.enableClosingConfirmation && tg.enableClosingConfirmation(); } catch (e) {}                                  // подтверждение закрытия
   ['themeChanged', 'safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged'].forEach(ev => { try { tg.onEvent(ev, () => { applyTheme(); safeArea(); }); } catch (e) {} });
 }
+function onboard(me) {
+  return new Promise(resolve => {
+    const st = { gender: me.gender || '' }, root = document.createElement('div'); root.className = 'onb';
+    const draw = () => { root.innerHTML = `<div class="onb-in"><div class="onb-lang"><button data-l="ru" class="${LANG === 'ru' ? 'on' : ''}">RU</button><button data-l="uz" class="${LANG === 'uz' ? 'on' : ''}">UZ</button></div><img class="onb-logo" src="/static/logo.png" alt=""><h1>${t('onb.title')}</h1><p>${t('onb.sub')}</p><label class="lab">${t('onb.name')}</label><input class="input" id="onbName" maxlength="60" autocomplete="name" placeholder="${t('onb.name.ph')}" value="${esc(me.name_raw || '')}"><label class="lab">${t('onb.gender')}</label>${genderPick(st.gender)}<button class="btn btn-primary" id="onbGo">${t('onb.btn')}</button></div>`; wireGender(root, st); $$('[data-l]', root).forEach(b => b.onclick = () => { const v = $('#onbName', root).value; me.name_raw = v; LANG = b.dataset.l; try { localStorage.setItem('lang', LANG); } catch (e) {} api('/profile', { method: 'POST', body: { lang: LANG } }).catch(() => {}); draw(); }); $('#onbGo', root).onclick = async () => { const nm = $('#onbName', root).value.trim().replace(/\s+/g, ' '); if (nm.length < 2) { toast(t('onb.errname'), true); $('#onbName', root).focus(); return; } if (!st.gender) { toast(t('onb.errgender'), true); return; } const b = $('#onbGo', root); busy(b, true); try { await api('/profile', { method: 'POST', body: { name: nm, gender: st.gender } }); me.name = nm; me.gender = st.gender; me.onboarded = true; haptic('success'); root.classList.add('out'); setTimeout(() => { root.remove(); resolve(); }, 450); } catch (e) { busy(b, false); toast(e.message, true); } }; };
+    me.name_raw = (me.name && !/^ID \d+$/.test(me.name)) ? me.name : '';
+    draw(); document.body.append(root);
+  });
+}
 async function boot() {
   fullscreenSetup(); applyTheme(); safeArea(); if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme');
   const t0 = performance.now();
   try {
     const [me, items] = await Promise.all([api('/me'), api('/items')]);
     S.me = me; S.items = items; S.offset = me.now * 1000 - Date.now(); if (!params.get('lang') && me.lang) { LANG = me.lang; try { localStorage.setItem('lang', LANG); } catch (e) {} }
+    if (!me.is_teacher && !me.onboarded) { $('#splash').classList.add('gone'); await onboard(me); }
     if (me.is_teacher) { const r = await api('/students'); S.students = r.students; S.totalCoins = r.total_coins; }
     if (params.get('tab')) S.tab = params.get('tab');
     await new Promise(r => setTimeout(r, Math.max(0, 1300 - (performance.now() - t0))));
